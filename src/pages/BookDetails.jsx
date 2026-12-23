@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getBookById } from '../services/bookService'
@@ -15,7 +14,7 @@ function BookDetails() {
   useEffect(() => {
     async function loadBook() {
       try {
-        const data = await getBookById(`/works/${id}`)
+        const data = await getBookById(id)
         setBook(data)
       } catch {
         setError('Não foi possível carregar este livro.')
@@ -29,6 +28,7 @@ function BookDetails() {
 
   if (loading) return <p>Carregando detalhes...</p>
   if (error) return <p>{error}</p>
+  if (!book) return <p>Livro não encontrado.</p>
 
   return (
     <section>
@@ -36,18 +36,33 @@ function BookDetails() {
 
       <h2>{book.title}</h2>
 
-      {book.coverId && (
-        <img
-          src={`https://covers.openlibrary.org/b/id/${book.coverId}-L.jpg`}
-          alt={`Capa do livro ${book.title}`}
-        />
-      )}
+      <img
+        src={book.image}
+        alt={`Capa do livro ${book.title}`}
+      />
 
-      <p>Ano: {book.year}</p>
+      <p>Autor: {book.author}</p>
+      <p>Categoria: {book.category}</p>
+      <p>Data de lançamento: {new Date(book.releaseDate).toLocaleDateString('pt-BR')}</p>
       <p>{book.description}</p>
 
-      <button onClick={() => addToCart(book)}>
-        Adicionar à sacola
+      <p>
+        Preço: {book.price.toLocaleString('pt-BR', {
+          style: 'currency',
+          currency: 'BRL',
+        })}
+      </p>
+
+      <p>Estoque: {book.stock}</p>
+
+     <button
+  onClick={() => {
+    console.log('Livro enviado para a sacola:', book)
+    addToCart(book)
+  }}
+  disabled={book.stock === 0}
+>
+        {book.stock === 0 ? 'Sem estoque' : 'Adicionar à sacola'}
       </button>
     </section>
   )

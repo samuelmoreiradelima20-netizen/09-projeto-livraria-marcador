@@ -1,9 +1,10 @@
-
 import { Link } from 'react-router-dom'
 import { useCart } from '../contexts/CartContext'
 
 function Bag() {
   const { cart, removeFromCart } = useCart()
+
+  const total = cart.reduce((sum, book) => sum + book.price, 0)
 
   return (
     <section>
@@ -17,21 +18,34 @@ function Bag() {
             <article key={book.id}>
               <h3>{book.title}</h3>
 
-              {book.coverId && (
-                <img
-                  src={`https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`}
-                  alt={`Capa do livro ${book.title}`}
-                  width="100"
-                />
-              )}
+              <img
+                src={book.image}
+                alt={`Capa do livro ${book.title}`}
+                width="100"
+              />
 
-              <p>Ano: {book.year}</p>
+              <p>Autor: {book.author}</p>
+              <p>Categoria: {book.category}</p>
+
+              <p>
+                Preço: {book.price.toLocaleString('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                })}
+              </p>
 
               <button onClick={() => removeFromCart(book.id)}>
                 Remover da sacola
               </button>
             </article>
           ))}
+
+          <h3>
+            Total: {total.toLocaleString('pt-BR', {
+              style: 'currency',
+              currency: 'BRL',
+            })}
+          </h3>
 
           <Link to="/livros">Continuar comprando</Link>
         </>

@@ -1,11 +1,8 @@
+const API_URL = 'https://api-livraria.coolify.fps92.dev'
 
-const API_URL = 'https://openlibrary.org'
-
-export async function getBooks(search = 'javascript') {
+export async function getBooks() {
   try {
-    const response = await fetch(
-      `${API_URL}/search.json?q=${encodeURIComponent(search)}&limit=20`,
-    )
+    const response = await fetch(`${API_URL}/books`)
 
     if (!response.ok) {
       throw new Error('Não foi possível carregar os livros.')
@@ -13,13 +10,13 @@ export async function getBooks(search = 'javascript') {
 
     const data = await response.json()
 
-    return data.docs.map((book) => ({
-      id: book.key,
-      title: book.title,
-      author: book.author_name?.[0] || 'Autor desconhecido',
-      coverId: book.cover_i || null,
-      year: book.first_publish_year || 'Ano desconhecido',
-    }))
+    const books = Array.isArray(data) ? data : data.value
+
+    if (!Array.isArray(books)) {
+      throw new Error('Formato de resposta da API inválido.')
+    }
+
+    return books
   } catch (error) {
     console.error('Erro ao buscar livros:', error)
     throw error
@@ -27,22 +24,16 @@ export async function getBooks(search = 'javascript') {
 }
 
 export async function getBookById(id) {
-  const response = await fetch(`${API_URL}${id}.json`)
+  try {
+    const response = await fetch(`${API_URL}/books/${id}`)
 
-  if (!response.ok) {
-    throw new Error('Não foi possível carregar os detalhes do livro.')
-  }
+    if (!response.ok) {
+      throw new Error('Não foi possível carregar os detalhes do livro.')
+    }
 
-  const book = await response.json()
-
-  return {
-    id: book.key,
-    title: book.title,
-    description:
-      typeof book.description === 'string'
-        ? book.description
-        : book.description?.value || 'Descrição não disponível.',
-    year: book.first_publish_date || 'Ano desconhecido',
-    coverId: book.covers?.[0] || null,
+    return await response.json()
+  } catch (error) {
+    console.error('Erro ao buscar detalhes do livro:', error)
+    throw error
   }
 }

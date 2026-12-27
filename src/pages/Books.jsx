@@ -1,11 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { getBooks } from '../services/bookService'
 import BookList from '../components/organisms/BookList'
+import { filterBooks } from '../utils/filterBooks'
 
 function Books() {
   const [books, setBooks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+
+  const filteredBooks = useMemo(() => {
+    return filterBooks(books, search)
+  }, [books, search])
 
   useEffect(() => {
     async function loadBooks() {
@@ -29,7 +35,24 @@ function Books() {
   return (
     <section>
       <h2>Nosso catálogo</h2>
-      <BookList books={books} />
+
+      <input
+        type="text"
+        placeholder="Buscar livro pelo título..."
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+
+      {filteredBooks.length === 0 ? (
+        <div>
+          <p>Nenhum livro encontrado</p>
+          <button type="button" onClick={() => setSearch('')}>
+            Limpar busca
+          </button>
+        </div>
+      ) : (
+        <BookList books={filteredBooks} />
+      )}
     </section>
   )
 }
